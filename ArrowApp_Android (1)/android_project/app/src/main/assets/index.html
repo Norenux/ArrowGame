@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>Arrow App</title>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{width:100%;height:100%;overflow:hidden;background:#2C1A0E;}
+
+  #root{
+    width:100%;height:100vh;
+    background:#2C1A0E;
+    position:relative;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    gap:16px;
+    overflow:hidden;
+  }
+
+  #bg-glow{
+    position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 30% 40%,#5C2A0A44 0%,transparent 60%),
+               radial-gradient(ellipse at 75% 70%,#7A3B1044 0%,transparent 55%);
+    animation:bgShift 6s ease-in-out infinite alternate;
+  }
+  @keyframes bgShift{0%{opacity:.7}100%{opacity:1}}
+
+  /* ── HP ── */
+  #hp-box{
+    position:absolute;top:clamp(10px,3vw,18px);left:clamp(10px,3vw,18px);
+    display:flex;flex-direction:column;align-items:flex-start;gap:4px;z-index:10;
+  }
+  #hp-label{font-family:'Righteous',sans-serif;font-size:clamp(13px,3vw,18px);color:#F5A55A;letter-spacing:1px;}
+  #hp-display{
+    font-family:'Righteous',sans-serif;font-size:clamp(36px,8vw,58px);color:#FF6B35;
+    cursor:pointer;line-height:1;text-shadow:0 0 12px #FF6B3588;transition:transform .1s;
+  }
+  #hp-display:active{transform:scale(.93);}
+  #hp-bar{width:clamp(70px,14vw,110px);height:8px;background:#4A2A14;border-radius:5px;overflow:hidden;}
+  #hp-fill{height:100%;border-radius:5px;background:#FF6B35;transition:width .4s,background .4s;}
+  #hp-input-wrap{display:none;flex-direction:column;gap:4px;align-items:flex-start;}
+  #hp-input-wrap.open{display:flex;}
+  #hp-input{
+    font-family:'Righteous',sans-serif;font-size:clamp(20px,5vw,30px);
+    background:#3D1E0A;border:1px solid #FF6B3566;border-radius:6px;
+    color:#FF6B35;width:clamp(70px,16vw,100px);padding:2px 8px;outline:none;-webkit-appearance:none;
+  }
+  #hp-confirm{
+    font-size:13px;background:#FF6B35;color:#2C1A0E;
+    border:none;border-radius:4px;padding:4px 10px;cursor:pointer;
+    font-family:'Righteous',sans-serif;
+  }
+
+  /* ── STARS ── */
+  #stars-box{
+    position:absolute;top:clamp(10px,3vw,18px);right:clamp(6px,2vw,14px);
+    display:flex;flex-direction:column;gap:clamp(10px,2.5vw,20px);z-index:10;
+  }
+  .star-btn{cursor:pointer;background:none;border:none;user-select:none;display:block;padding:0;transition:transform .15s;}
+  .star-btn svg{display:block;}
+  .star-btn .star-shape{fill:#5a3d10;transition:fill .25s;}
+  .star-btn.lit .star-shape{fill:#FFD700;}
+  .star-btn.lit{animation:starPulse 2s ease-in-out infinite;}
+  @keyframes starPulse{
+    0%,100%{filter:drop-shadow(0 0 6px #FFD700aa);}
+    50%{filter:drop-shadow(0 0 20px #FFD700ff);}
+  }
+
+  /* ── ARROW ── */
+  #arrow-display{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-height:clamp(140px,35vh,220px);gap:12px;position:relative;z-index:5;
+  }
+  .arrow-enter{animation:arrowPop .42s cubic-bezier(.22,1.6,.5,1) forwards;}
+  @keyframes arrowPop{
+    0%{opacity:0;transform:scale(.2) rotate(-10deg);}
+    60%{opacity:1;transform:scale(1.1) rotate(2deg);}
+    100%{opacity:1;transform:scale(1) rotate(0deg);}
+  }
+  .arrow-float{animation:arrowFloat 2s ease-in-out infinite;}
+  @keyframes arrowFloat{
+    0%,100%{transform:translateY(0) rotate(-1deg) scale(1);}
+    40%{transform:translateY(-6px) rotate(1deg) scale(1.02);}
+    70%{transform:translateY(3px) rotate(-.5deg) scale(.99);}
+  }
+  .arrow-glow-wrap{position:relative;display:inline-block;}
+  .glow-layer{
+    position:absolute;top:0;left:0;pointer-events:none;
+    animation:glowPulse 1.8s ease-in-out infinite;opacity:.55;
+  }
+  @keyframes glowPulse{
+    0%,100%{opacity:.3;filter:blur(4px);transform:scale(.98);}
+    50%{opacity:.75;filter:blur(8px);transform:scale(1.04);}
+  }
+
+  /* ── BADGE ── */
+  #badge{
+    font-family:'Righteous',sans-serif;
+    font-size:clamp(38px,10vw,58px);
+    letter-spacing:2px;min-height:60px;display:flex;gap:4px;
+  }
+  .badge-letter{display:inline-block;animation:wave 1.4s ease-in-out infinite;}
+  @keyframes wave{
+    0%,100%{transform:translateY(0) rotate(-3deg) scale(1);}
+    25%{transform:translateY(-10px) rotate(3deg) scale(1.08);}
+    50%{transform:translateY(2px) rotate(-2deg) scale(.95);}
+    75%{transform:translateY(-5px) rotate(2deg) scale(1.04);}
+  }
+  .badge-enter .badge-letter{
+    animation:badgePop .45s cubic-bezier(.22,1.8,.5,1) both,wave 1.4s ease-in-out infinite;
+  }
+  @keyframes badgePop{
+    0%{opacity:0;transform:scale(.3) translateY(16px);}
+    70%{opacity:1;transform:scale(1.25) translateY(-4px);}
+    100%{opacity:1;transform:scale(1) translateY(0);}
+  }
+
+  /* ── BUTTON ── */
+  #tap-btn{
+    width:clamp(90px,22vw,120px);height:clamp(90px,22vw,120px);border-radius:50%;
+    background:#3D1E0A;border:1.5px solid #FF6B3566;
+    cursor:pointer;font-family:'Righteous',sans-serif;
+    font-size:clamp(11px,3vw,14px);color:#F5A55A;
+    position:relative;overflow:hidden;
+    transition:transform .1s,box-shadow .2s;z-index:5;
+  }
+  #tap-btn:active{transform:scale(.91);}
+  .ripple{
+    position:absolute;border-radius:50%;background:#FF6B3533;
+    transform:scale(0);animation:ripple .5s linear forwards;pointer-events:none;
+  }
+  @keyframes ripple{to{transform:scale(4);opacity:0;}}
+
+  /* ── LANDSCAPE adjustments ── */
+  @media (orientation:landscape){
+    #root{flex-direction:row;gap:0;justify-content:space-evenly;align-items:center;}
+    #hp-box{top:clamp(8px,2vw,14px);left:clamp(8px,2vw,14px);}
+    #stars-box{top:clamp(8px,2vw,14px);right:clamp(6px,1.5vw,12px);gap:clamp(6px,1.5vh,14px);}
+    #arrow-display{min-height:unset;flex:0 0 auto;}
+    #badge{font-size:clamp(32px,7vw,52px);}
+  }
+
+  #placeholder{font-size:14px;color:#F5A55A99;position:absolute;}
+  #particles{pointer-events:none;position:absolute;top:0;left:50%;transform:translateX(-50%);}
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="bg-glow"></div>
+
+  <div id="hp-box">
+    <div id="hp-label">HP</div>
+    <div id="hp-display" title="Tap to edit">100</div>
+    <div id="hp-bar"><div id="hp-fill" style="width:100%"></div></div>
+    <div id="hp-input-wrap">
+      <input id="hp-input" type="number" min="0" max="100" value="100" inputmode="numeric"/>
+      <button id="hp-confirm">OK</button>
+    </div>
+  </div>
+
+  <div id="stars-box"></div>
+
+  <div id="arrow-display">
+    <canvas id="particles" width="280" height="200"></canvas>
+    <div id="placeholder">Tap the button!</div>
+  </div>
+
+  <button id="tap-btn">Tap to<br>randomize</button>
+</div>
+
+<script>
+const ARROW_COLORS=['#A78BFA','#34D399','#60A5FA','#F472B6','#FACC15'];
+const LABELS=['1','+2','+3'];
+const DIRS=['left','up','right'];
+function rnd(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+function makeStarSVG(size){
+  const W=size*3,H=size;
+  const cx=W/2,cy=H/2,outerR=H*0.48,innerR=H*0.2,pts=5;
+  let d='';
+  for(let i=0;i<pts*2;i++){
+    const angle=(i*Math.PI/pts)-Math.PI/2;
+    const r=i%2===0?outerR:innerR;
+    d+=(i===0?'M':'L')+(cx+r*Math.cos(angle)).toFixed(2)+','+(cy+r*Math.sin(angle)).toFixed(2);
+  }
+  d+='Z';
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path class="star-shape" d="${d}"/></svg>`;
+}
+
+function getStarSize(){return Math.round(Math.min(window.innerWidth,window.innerHeight)*0.075);}
+
+const starsBox=document.getElementById('stars-box');
+function buildStars(){
+  starsBox.innerHTML='';
+  const size=getStarSize();
+  for(let i=0;i<5;i++){
+    const btn=document.createElement('button');
+    btn.className='star-btn'+(litStars[i]?' lit':'');
+    btn.setAttribute('aria-label','Star '+(i+1));
+    btn.innerHTML=makeStarSVG(size);
+    starsBox.appendChild(btn);
+  }
+  document.querySelectorAll('.star-btn').forEach((btn,i,all)=>{
+    btn.addEventListener('click',()=>{
+      const isLit=btn.classList.contains('lit');
+      if(isLit){all.forEach((s,j)=>{if(j>=i){s.classList.remove('lit');litStars[j]=false;}});}
+      else{all.forEach((s,j)=>{if(j<=i){s.classList.add('lit');litStars[j]=true;}});}
+    });
+  });
+}
+const litStars=[false,false,false,false,false];
+buildStars();
+window.addEventListener('resize',buildStars);
+
+function arrowSVG(dir,color){
+  const ol='#111',ow=5,W=200,H=90;
+  if(dir==='right')return{svg:`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><line x1="10" y1="45" x2="138" y2="45" stroke="${ol}" stroke-width="${14+ow}" stroke-linecap="round"/><polygon points="126,18 194,45 126,72" fill="${ol}"/><line x1="10" y1="45" x2="138" y2="45" stroke="${color}" stroke-width="14" stroke-linecap="round"/><polygon points="126,18 194,45 126,72" fill="${color}"/></svg>`,w:W,h:H};
+  if(dir==='left')return{svg:`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><line x1="190" y1="45" x2="62" y2="45" stroke="${ol}" stroke-width="${14+ow}" stroke-linecap="round"/><polygon points="74,18 6,45 74,72" fill="${ol}"/><line x1="190" y1="45" x2="62" y2="45" stroke="${color}" stroke-width="14" stroke-linecap="round"/><polygon points="74,18 6,45 74,72" fill="${color}"/></svg>`,w:W,h:H};
+  const W2=90,H2=200;
+  return{svg:`<svg width="${W2}" height="${H2}" viewBox="0 0 ${W2} ${H2}"><line x1="45" y1="190" x2="45" y2="57" stroke="${ol}" stroke-width="${14+ow}" stroke-linecap="round"/><polygon points="18,70 45,6 72,70" fill="${ol}"/><line x1="45" y1="190" x2="45" y2="57" stroke="${color}" stroke-width="14" stroke-linecap="round"/><polygon points="18,70 45,6 72,70" fill="${color}"/></svg>`,w:W2,h:H2};
+}
+function glowSVG(dir,color,w,h){
+  if(dir==='right')return`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><line x1="10" y1="45" x2="138" y2="45" stroke="${color}" stroke-width="22" stroke-linecap="round"/><polygon points="126,18 194,45 126,72" fill="${color}"/></svg>`;
+  if(dir==='left')return`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><line x1="190" y1="45" x2="62" y2="45" stroke="${color}" stroke-width="22" stroke-linecap="round"/><polygon points="74,18 6,45 74,72" fill="${color}"/></svg>`;
+  return`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><line x1="45" y1="190" x2="45" y2="57" stroke="${color}" stroke-width="22" stroke-linecap="round"/><polygon points="18,70 45,6 72,70" fill="${color}"/></svg>`;
+}
+function spawnParticles(color){
+  const canvas=document.getElementById('particles'),ctx=canvas.getContext('2d');
+  const cx=canvas.width/2,cy=canvas.height/2;
+  const pts=Array.from({length:22},()=>({x:cx,y:cy,vx:(Math.random()-.5)*12,vy:(Math.random()-.5)*12,r:Math.random()*6+2,alpha:1}));
+  let frame;
+  function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);let alive=false;pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.alpha-=.03;if(p.alpha<=0)return;alive=true;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=color+Math.floor(p.alpha*255).toString(16).padStart(2,'0');ctx.fill();});if(alive)frame=requestAnimationFrame(draw);else ctx.clearRect(0,0,canvas.width,canvas.height);}
+  cancelAnimationFrame(frame);draw();
+}
+function makeWavyText(text,color){
+  const badge=document.createElement('div');
+  badge.id='badge';badge.className='badge badge-enter';badge.style.color=color;
+  [...text].forEach((ch,i)=>{const s=document.createElement('span');s.className='badge-letter';s.textContent=ch;s.style.animationDelay=`${i*.12+.1}s, ${i*.12}s`;s.style.animationDuration='.45s, 1.4s';badge.appendChild(s);});
+  return badge;
+}
+function render(){
+  const dir=rnd(DIRS),color=rnd(ARROW_COLORS);
+  const display=document.getElementById('arrow-display');
+  ['#svg-wrap','#badge','#placeholder'].forEach(sel=>{const el=display.querySelector(sel);if(el)el.remove();});
+  spawnParticles(color);
+  const{svg,w,h}=arrowSVG(dir,color);
+  const wrap=document.createElement('div');wrap.id='svg-wrap';wrap.className='arrow-enter';
+  const gw=document.createElement('div');gw.className='arrow-glow-wrap';
+  const gl=document.createElement('div');gl.className='glow-layer';gl.innerHTML=glowSVG(dir,color,w,h);
+  const md=document.createElement('div');md.innerHTML=svg;
+  gw.appendChild(gl);gw.appendChild(md);wrap.appendChild(gw);
+  setTimeout(()=>wrap.classList.add('arrow-float'),420);
+  display.appendChild(wrap);
+  if(dir!=='up')display.appendChild(makeWavyText(rnd(LABELS),color));
+}
+document.getElementById('tap-btn').addEventListener('click',function(){
+  const r=document.createElement('span');r.className='ripple';
+  r.style.cssText=`width:${this.offsetWidth}px;height:${this.offsetWidth}px;left:0;top:0;`;
+  this.appendChild(r);setTimeout(()=>r.remove(),500);render();
+});
+let hp=100;
+function setHP(val){
+  hp=Math.max(0,Math.min(100,val));
+  document.getElementById('hp-display').textContent=hp;
+  const fill=document.getElementById('hp-fill');
+  fill.style.width=hp+'%';
+  fill.style.background=hp>60?'#FF6B35':hp>30?'#FACC15':'#E24B4A';
+}
+document.getElementById('hp-display').addEventListener('click',()=>{
+  document.getElementById('hp-input-wrap').classList.toggle('open');
+  const inp=document.getElementById('hp-input');inp.value=hp;inp.focus();
+});
+document.getElementById('hp-confirm').addEventListener('click',()=>{
+  const val=parseInt(document.getElementById('hp-input').value,10);
+  if(!isNaN(val))setHP(val);
+  document.getElementById('hp-input-wrap').classList.remove('open');
+});
+document.getElementById('hp-input').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('hp-confirm').click();});
+</script>
+</body>
+</html>
